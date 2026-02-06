@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal Acadêmico | Biomedicina UNICSUM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --primary: #3b82f6;
+            --text-white: #f8fafc;
+            --text-dim: #94a3b8;
+            --ead-bg: #facc15; /* Amarelo das imagens */
+            --interval-bg: #f97316; /* Laranja das imagens */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+
+        header h1 { font-size: 1.6rem; color: var(--primary); font-weight: 700; }
+
+        /* CARDS DE EMAIL */
+        .email-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .email-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+        }
+
+        .email-card:hover { border-color: var(--primary); }
+        .email-info span { display: block; font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; }
+        .email-info b { font-size: 0.8rem; color: var(--text-white); font-family: 'Courier New', monospace; }
+
+        .btn-copy {
+            background: rgba(59, 130, 246, 0.2);
+            border: none;
+            color: var(--primary);
+            width: 34px;
+            height: 34px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-copy:hover { background: var(--primary); color: white; }
+
+        /* SISTEMA DE ABAS */
+        .tab-nav {
+            display: flex;
+            background: var(--surface);
+            padding: 5px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: none;
+            color: var(--text-dim);
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* QUADROS DE HORÁRIO / CALENDÁRIO */
+        .schedule-card {
+            background: var(--surface);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .schedule-header {
+            padding: 15px 20px;
+            background: rgba(255,255,255,0.02);
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .table-responsive { width: 100%; overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            color: #1e293b;
+            min-width: 800px;
+        }
+
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.75rem;
+            height: 65px;
+        }
+
+        th { background: #f1f5f9; color: #475569; font-weight: 700; text-transform: uppercase; }
+        .time-col { background: #f8fafc; font-weight: 700; width: 100px; }
+
+        /* ESTILOS FIÉIS ÀS IMAGENS */
+        .ead-cell { background: var(--ead-bg) !important; color: #000; font-weight: 700; }
+        .interval-cell { background: var(--interval-bg) !important; color: white; font-weight: 800; text-transform: uppercase; }
+        
+        .prof-tag {
+            display: block;
+            margin-top: 4px;
+            font-size: 0.7rem;
+            color: var(--primary);
+            font-weight: 700;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 3px;
+        }
+
+        #toast {
+            position: fixed; bottom: 20px; right: 20px; background: #10b981; color: white;
+            padding: 12px 24px; border-radius: 8px; font-weight: 600; display: none; z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            .tab-nav { flex-direction: column; padding: 10px; }
+            header h1 { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-dna"></i> BIOMEDICINA UNICSUM 2026/1</h1>
+        </header>
+
+        <!-- EMAILS -->
+        <div class="email-grid">
+            <div class="email-card">
+                <div class="email-info"><span>Manhã 2º e 3º</span><b>biomedunicsum@gmail.com</b></div>
+                <button class="btn-copy" onclick="copy('biomedunicsum@gmail.com')"><i class="fas fa-copy"></i></button>
+            </div>
+            <div class="email-card">
+                <div class="email-info"><span>Noturno 2º e 3º</span><b>unicsumbiomedicina@gmail.com</b></div>
+                <button class="btn-copy" onclick="copy('unicsumbiomedicina@gmail.com')"><i class="fas fa-copy"></i></button>
+            </div>
+            <div class="email-card">
+                <div class="email-info"><span>Manhã 4º e 5º</span><b>biomedicinaa2024@gmail.com</b></div>
+                <button class="btn-copy" onclick="copy('biomedicinaa2024@gmail.com')"><i class="fas fa-copy"></i></button>
+            </div>
+            <div class="email-card">
+                <div class="email-info"><span>Noturno 4º e 5º</span><b>biomednoturno24@gmail.com</b></div>
+                <button class="btn-copy" onclick="copy('biomednoturno24@gmail.com')"><i class="fas fa-copy"></i></button>
+            </div>
+        </div>
+
+        <!-- ABAS -->
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab(event, 'p23')">2º e 3º Período</button>
+            <button class="tab-btn" onclick="switchTab(event, 'p45')">4º e 5º Período</button>
+        </div>
+
+        <!-- QUADROS 2º E 3º -->
+        <div id="p23" class="tab-content active">
+            <div class="schedule-card">
+                <div class="schedule-header"><span><i class="fas fa-sun"></i> TURNO: MANHÃ</span><span>2º e 3º Período</span></div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr><th>Horário</th><th>Segunda</th><th>Terça</th><th>Quarta</th><th>Quinta</th><th>Sexta</th><th>Sábado</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="time-col">08:25-09:40</td><td></td>
+                                <td class="ead-cell">EDUCAÇÃO AMBIENTAL<br><small>EAD</small></td>
+                                <td class="ead-cell">FISIOLOGIA APLICADA<br><small>EAD</small></td>
+                                <td></td><td></td><td></td>
+                            </tr>
+                            <tr><td class="interval-cell" colspan="7">INTERVALO (09:40 - 10:00)</td></tr>
+                            <tr>
+                                <td class="time-col">10:00-11:15</td>
+                                <td class="ead-cell">EMBRIOLOGIA<br><small>EAD</small></td>
+                                <td>Histologia<span class="prof-tag">Gabriel</span></td>
+                                <td>Fisiopato e Anato Patol.<span class="prof-tag">Luciana</span></td>
+                                <td>Bioquímica Estrutural<span class="prof-tag">Gabriel</span></td>
+                                <td>Genética e Citogenética<span class="prof-tag">Ana Paula</span></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td class="time-col">11:15-12:30</td>
+                                <td class="ead-cell">HOMEM E SOCIEDADE<br><small>EAD</small></td>
+                                <td>Histologia<span class="prof-tag">Gabriel</span></td>
+                                <td>Fisiopato e Anato Patol.<span class="prof-tag">Luciana</span></td>
+                                <td>Bioquímica Estrutural<span class="prof-tag">Gabriel</span></td>
+                                <td>Genética e Citogenética<span class="prof-tag">Ana Paula</span></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="schedule-card">
+                <div class="schedule-header"><span><i class="fas fa-moon"></i> TURNO: NOITE</span><span>2º e 3º Período</span></div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr><th>Horário</th><th>Segunda</th><th>Terça</th><th>Quarta</th><th>Quinta</th><th>Sexta</th><th>Sábado</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="time-col">17:55-19:10</td>
+                                <td class="ead-cell">EMBRIOLOGIA<br><small>EAD</small></td>
+                                <td class="ead-cell">HOMEM E SOCIEDADE<br><small>EAD</small></td>
+                                <td class="ead-cell">EDUCAÇÃO AMBIENTAL<br><small>EAD</small></td>
+                                <td></td><td></td><td></td>
+                            </tr>
+                            <tr>
+                                <td class="time-col">19:10-20:25</td>
+                                <td>Genética e Citogenética<span class="prof-tag">Danilo</span></td>
+                                <td>Histologia<span class="prof-tag">Gabriel</span></td>
+                                <td>Bioquímica Estrutural<span class="prof-tag">Gabriel</span></td>
+                                <td class="ead-cell">FISIOLOGIA APLICADA<br><small>EAD</small></td>
+                                <td>Fisiopato e Anato Patol.<span class="prof-tag">Luciana</span></td>
+                                <td></td>
+                            </tr>
+                            <tr><td class="interval-cell" colspan="7">INTERVALO (20:25 - 20:45)</td></tr>
+                            <tr>
+                                <td class="time-col">20:45-22:00</td>
+                                <td>Genética e Citogenética<span class="prof-tag">Danilo</span></td>
+                                <td>Histologia<span class="prof-tag">Gabriel</span></td>
+                                <td>Bioquímica Estrutural (P/A)<span class="prof-tag">Gabriel</span></td>
+                                <td>Bioquímica Estrutural (P/B)<span class="prof-tag">Gabriel</span></td>
+                                <td>Fisiopato e Anato Patol.<span class="prof-tag">Luciana</span></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- QUADROS 4º E 5º -->
+        <div id="p45" class="tab-content">
+            <div class="schedule-card">
+                <div class="schedule-header"><span><i class="fas fa-sun"></i> TURNO: MANHÃ</span><span>4º e 5º Período</span></div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr><th>Horário</th><th>Segunda</th><th>Terça</th><th>Quarta</th><th>Quinta</th><th>Sexta</th><th>Sábado</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="time-col">08:25-09:40</td>
+                                <td class="ead-cell">ANÁLISE DE ALIMENTOS<br><small>EAD</small></td>
+                                <td></td><td></td><td></td><td></td><td></td>
+                            </tr>
+                            <tr><td class="interval-cell" colspan="7">INTERVALO (09:40 - 10:00)</td></tr>
+                            <tr>
+                                <td class="time-col">10:00-11:15</td>
+                                <td class="ead-cell">BIOENG E BIOTECN<br><small>EAD</small></td>
+                                <td>Toxicologia e Análises Tox.<span class="prof-tag">Carina Bastos</span></td>
+                                <td>Imunologia Básica<span class="prof-tag">Gabriel</span></td>
+                                <td>Microbiologia e Micologia<span class="prof-tag">Lívia</span></td>
+                                <td>Bioquímica Clínica<span class="prof-tag">Luciana</span></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td class="time-col">11:15-12:30</td>
+                                <td class="ead-cell">METOD. DO TRABALHO ACAD.<br><small>EAD</small></td>
+                                <td>Toxicologia e Análises Tox.<span class="prof-tag">Carina Bastos</span></td>
+                                <td>Imunologia Básica<span class="prof-tag">Gabriel</span></td>
+                                <td>Microbiologia e Micologia<span class="prof-tag">Lívia</span></td>
+                                <td>Bioquímica Clínica<span class="prof-tag">Luciana</span></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="schedule-card">
+                <div class="schedule-header"><span><i class="fas fa-moon"></i> TURNO: NOITE</span><span>4º e 5º Período</span></div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr><th>Horário</th><th>Segunda</th><th>Terça</th><th>Quarta</th><th>Quinta</th><th>Sexta</th><th>Sábado</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="time-col">18:55-19:10</td>
+                                <td class="ead-cell">BIOENG E BIOTECN<br><small>EAD</small></td>
+                                <td class="ead-cell">METOD. DO TRABALHO ACAD.<br><small>EAD</small></td>
+                                <td class="ead-cell">ANÁLISE DE ALIMENTOS<br><small>EAD</small></td>
+                                <td></td><td></td><td></td>
+                            </tr>
+                            <tr>
+                                <td class="time-col">19:10-20:25</td>
+                                <td>Imunologia Básica<span class="prof-tag">Gabriel</span></td>
+                                <td>Toxicologia e Análises (P/A)<span class="prof-tag">Ana Paula</span></td>
+                                <td>Microbiologia e Micologia<span class="prof-tag">Lívia</span></td>
+                                <td>Bioquímica Clínica<span class="prof-tag">Danilo</span></td>
+                                <td>Toxicologia (Teórica)<span class="prof-tag">Ana Paula</span></td>
+                                <td></td>
+                            </tr>
+                            <tr><td class="interval-cell" colspan="7">INTERVALO (20:25 - 20:45)</td></tr>
+                            <tr>
+                                <td class="time-col">20:45-22:00</td>
+                                <td>Imunologia Básica<span class="prof-tag">Gabriel</span></td>
+                                <td>Toxicologia e Análises (P/B)<span class="prof-tag">Ana Paula</span></td>
+                                <td>Microbiologia e Micologia<span class="prof-tag">Lívia</span></td>
+                                <td>Bioquímica Clínica<span class="prof-tag">Danilo</span></td>
+                                <td></td><td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast">Copiado para a área de transferência!</div>
+
+    <script>
+        function switchTab(evt, tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            const btns = document.querySelectorAll('.tab-btn');
+            contents.forEach(c => c.classList.remove('active'));
+            btns.forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+
+        function copy(text) {
+            navigator.clipboard.writeText(text);
+            const toast = document.getElementById('toast');
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2000);
+        }
+    </script>
+</body>
+</html>
